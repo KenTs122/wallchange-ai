@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WallChange AI</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans JP", sans-serif;
+  background: #f5f7fb;
+  color: #202b3c;
+}
+header {
+  background: white;
+  padding: 20px 7%;
+  border-bottom: 1px solid #e5e9f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo { font-size: 23px; font-weight: 800; color: #1F4E8F; }
+.logo span { color: #8298b7; font-weight: 400; }
+main { max-width: 1000px; margin: 45px auto; padding: 0 20px; }
+.intro { text-align: center; margin-bottom: 35px; }
+.intro h1 { font-size: 34px; margin-bottom: 10px; }
+.intro p { color: #68758a; }
+.panel {
+  background: white; border-radius: 18px; padding: 28px;
+  margin-bottom: 22px; box-shadow: 0 5px 24px #243b5310;
+}
+h2 { font-size: 19px; margin-top: 0; }
+.upload {
+  border: 2px dashed #b7c5d8; border-radius: 14px;
+  padding: 35px 15px; text-align: center; cursor: pointer;
+  background: #f9fbff;
+}
+.upload:hover { border-color: #1F4E8F; }
+.upload input { display: none; }
+#preview { display: none; width: 100%; max-height: 350px; object-fit: contain; margin-top: 18px; border-radius: 10px; }
+textarea, select {
+  width: 100%; padding: 13px; border: 1px solid #d7deea;
+  border-radius: 10px; font: inherit; background: white;
+}
+textarea { min-height: 100px; resize: vertical; }
+.colors, .patterns, .counts { display: flex; gap: 12px; flex-wrap: wrap; }
+.choice {
+  border: 1px solid #d7deea; border-radius: 10px;
+  padding: 11px 15px; cursor: pointer; background: white;
+}
+.choice.selected { border: 2px solid #1F4E8F; background: #eef3fa; }
+.color {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid #ddd; cursor: pointer;
+}
+.color.selected { outline: 3px solid #1F4E8F; outline-offset: 3px; }
+button.primary {
+  width: 100%; border: 0; border-radius: 12px; padding: 17px;
+  background: #1F4E8F; color: white; font-size: 17px;
+  font-weight: bold; cursor: pointer;
+}
+button.primary:hover { background: #173d72; }
+.note { color: #78869a; font-size: 13px; text-align: center; }
+#status { margin-top: 15px; text-align: center; color: #1F4E8F; }
+footer { text-align: center; color: #8b96a7; padding: 25px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">WallChange <span>AI</span></div>
+  <div>壁紙デザインを、もっと自由に。</div>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>理想の部屋を、AIとつくろう。</h1>
+    <p>部屋の写真をアップロードして、新しい壁紙をデザインしよう。</p>
+  </section>
+
+  <section class="panel">
+    <h2>01. 部屋の写真</h2>
+    <label class="upload" for="photo">
+      <div style="font-size:32px">＋</div>
+      <strong>写真を選択する</strong>
+      <p class="note">JPG・PNGなどの画像に対応</p>
+      <input type="file" id="photo" accept="image/*">
+    </label>
+    <img id="preview" alt="アップロードした部屋の写真">
+  </section>
+
+  <section class="panel">
+    <h2>02. 壁紙のイメージ</h2>
+    <textarea id="description" placeholder="例：落ち着いた雰囲気の、少し明るい青色の壁紙にしたい。"></textarea>
+  </section>
+
+  <section class="panel">
+    <h2>03. 色を選択</h2>
+    <div class="colors" id="colors">
+      <button class="color selected" style="background:#dce5ef" data-value="ライトブルー" aria-label="ライトブルー"></button>
+      <button class="color" style="background:#1F4E8F" data-value="ブルー" aria-label="ブルー"></button>
+      <button class="color" style="background:#e8dfce" data-value="ベージュ" aria-label="ベージュ"></button>
+      <button class="color" style="background:#a9b9a5" data-value="グリーン" aria-label="グリーン"></button>
+      <button class="color" style="background:#d8d1dc" data-value="ラベンダー" aria-label="ラベンダー"></button>
+      <button class="color" style="background:#eeeeeb" data-value="ホワイト" aria-label="ホワイト"></button>
+    </div>
+    <p id="colorName" class="note">選択中：ライトブルー</p>
+  </section>
+
+  <section class="panel">
+    <h2>04. 壁紙の柄</h2>
+    <div class="patterns" id="patterns">
+      <button class="choice selected" data-value="シンプル">シンプル</button>
+      <button class="choice" data-value="木目">木目</button>
+      <button class="choice" data-value="石目">石目</button>
+      <button class="choice" data-value="幾何学模様">幾何学模様</button>
+      <button class="choice" data-value="花柄">花柄</button>
+      <button class="choice" data-value="自由なデザイン">おまかせ</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>05. デザインの生成数</h2>
+    <div class="counts" id="counts">
+      <button class="choice" data-value="2">2種類</button>
+      <button class="choice selected" data-value="3">3種類</button>
+      <button class="choice" data-value="4">4種類</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <button class="primary" id="generate">デザインを生成する →</button>
+    <div id="status"></div>
+    <p class="note">現在は画面の試作版です。AI画像生成機能はこれから接続します。</p>
+  </section>
+</main>
+
+<footer>WallChange AI — Your room, your design.</footer>
+
+<script>
+const photo = document.getElementById("photo");
+const preview = document.getElementById("preview");
+let selectedColor = "ライトブルー";
+let selectedPattern = "シンプル";
+let selectedCount = "3";
+
+photo.addEventListener("change", () => {
+  const file = photo.files[0];
+  if (!file) return;
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+});
+
+document.querySelectorAll("#colors .color").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("#colors .color").forEach(b => b.classList.remove("selected"));
+    button.classList.add("selected");
+    selectedColor = button.dataset.value;
+    document.getElementById("colorName").textContent = "選択中：" + selectedColor;
+  });
+});
+
+function setupChoices(id, callback) {
+  document.querySelectorAll("#" + id + " .choice").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("#" + id + " .choice").forEach(b => b.classList.remove("selected"));
+      button.classList.add("selected");
+      callback(button.dataset.value);
+    });
+  });
+}
+setupChoices("patterns", value => selectedPattern = value);
+setupChoices("counts", value => selectedCount = value);
+
+document.getElementById("generate").addEventListener("click", () => {
+  const description = document.getElementById("description").value;
+  const hasPhoto = photo.files.length > 0;
+  const status = document.getElementById("status");
+  if (!hasPhoto) {
+    status.textContent = "まず部屋の写真を選択してください。";
+    return;
+  }
+  status.textContent =
+    "設定を確認しました！ 色：" + selectedColor +
+    " ／ 柄：" + selectedPattern +
+    " ／ 生成数：" + selectedCount + "種類" +
+    (description ? " ／ イメージ：" + description : "") +
+    "。次の段階でAI画像生成を接続します。";
+});
+</script>
+</body>
+</html>
